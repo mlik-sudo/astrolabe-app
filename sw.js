@@ -1,25 +1,16 @@
-// Garde une copie de l'app. Avec le réseau, la dernière version passe d'abord ; sans réseau ou après 3 s, la copie prend le relais.
-const COPY = "astrolabe-f6268ff558", FILES = ["./", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png", "polices/inter-latin-ext-wght-normal.woff2", "polices/inter-latin-wght-normal.woff2", "polices/jetbrains-mono-latin-ext-wght-normal.woff2", "polices/jetbrains-mono-latin-wght-normal.woff2"];
+// Page de choix des versions. Ne s'occupe jamais des dossiers des versions : chacune a son propre gardien.
+const COPY = "accueil-337fcaf6fd", FILES = ["./", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png", "v8.2/icone-192.png", "v7/icone-192.png"];
+const ICI = new URL("./", location.href).pathname;
 self.addEventListener("install", e => e.waitUntil(caches.open(COPY).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+// Retire les anciennes copies de l'adresse commune, jamais celles d'une version ni les journées saisies
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
-  .then(keys => Promise.all(keys.filter(k => k.startsWith("astrolabe-") && k !== COPY).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-// Les voix ont leur propre réserve, conservée d'une version à l'autre. L'iPhone les demande par morceaux.
-async function voice(req) {
-  const hit = await (await caches.open("voix-astrolabe")).match(req.url);
-  if (!hit) return fetch(req);
-  const ask = /bytes=(\d+)-(\d*)/.exec(req.headers.get("range") || "");
-  if (!ask) return hit;
-  const blob = await hit.blob(), from = Number(ask[1]), to = Math.min(ask[2] ? Number(ask[2]) : blob.size - 1, blob.size - 1);
-  if (from >= blob.size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${blob.size}` } });
-  return new Response(blob.slice(from, to + 1), { status: 206, headers: {
-    "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Content-Length": String(to - from + 1), "Content-Range": `bytes ${from}-${to}/${blob.size}`
-  } });
-}
+  .then(keys => Promise.all(keys.filter(k => k !== COPY && (k.startsWith("accueil-") || k === "voix-astrolabe" || /^astrolabe-[0-9a-f]{10}$/.test(k))).map(k => caches.delete(k))))
+  .then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  if (new URL(e.request.url).pathname.includes("/voix/")) return e.respondWith(voice(e.request));
-  if (e.request.mode !== "navigate") return e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
-  const live = fetch(e.request);
-  const kept = () => caches.match("./");
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin || !u.pathname.startsWith(ICI)) return;
+  const reste = u.pathname.slice(ICI.length);
+  if (e.request.mode === "navigate" ? reste !== "" && reste !== "index.html" : !FILES.includes(reste)) return;
+  const live = fetch(e.request), kept = async () => (await caches.open(COPY)).match(e.request.mode === "navigate" ? "./" : e.request);
   e.respondWith(Promise.race([live, new Promise((_, no) => setTimeout(no, 3000))]).catch(async () => (await kept()) || live));
 });

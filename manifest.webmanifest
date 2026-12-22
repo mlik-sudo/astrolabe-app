@@ -1,6 +1,6 @@
 {
-  "name": "Astrolabe du Planétarium",
-  "short_name": "Astrolabe",
+  "name": "Astrolabe : mes versions",
+  "short_name": "Versions",
   "lang": "fr-CA",
   "start_url": "./",
   "scope": "./",

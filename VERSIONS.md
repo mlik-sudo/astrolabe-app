@@ -1,6 +1,11 @@
 # Journal des versions
 
-Le numéro s'affiche en haut de l'app, à côté de la date. Chaque version est gardée dans GitHub (menu « main », branches v7, v8.0, v8.1…).
+Chaque version est une app séparée, dans son propre dossier : adresse, icône, journées et copie hors ligne à elle. Une version publiée n'est plus jamais modifiée.
+
+- V8.2 : `v8.2/`
+- V7 : `v7/`
+
+L'adresse principale est la page de choix. Les branches v7, v8.0, v8.1 et v8.2 gardent les versions d'origine.
 
 ## V8.2 · 22 décembre 2026
 **Corrigé après une évaluation indépendante**
