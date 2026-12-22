@@ -417,44 +417,81 @@
   </style>
   <script>
     /* Cette version a sa propre adresse et sa propre mémoire. À la première ouverture, elle reçoit une copie des
-       journées de l'ancienne adresse commune, sans jamais les modifier. */
+       journées de la version d'avant présente sur l'appareil, sans jamais les modifier. */
     (() => {
-      const MOI = "astro8.2", ANCIEN = { "astrolabe-v7:": MOI + ":", "astrolabe-v7-jour:": MOI + "-jour:" };
+      const MOI = "astro8.2", SOURCES = ["astrolabe-v7"], MOTIF = /^(jour)?:[\w-]{1,40}$/;
       const autonome = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-      try {
-        if (localStorage.getItem(MOI + "-pret")) return;
-        const cles = Object.keys(localStorage);
-        let n = 0;
-        for (const [avant, apres] of Object.entries(ANCIEN)) for (const k of cles.filter(k => k.startsWith(avant))) {
-          localStorage.setItem(apres + k.slice(avant.length), localStorage.getItem(k)); n++;
+      const retiens = () => { try { localStorage.setItem(MOI + "-pret", "oui"); } catch (e) { /* rien à retenir */ } };
+      // « cle » devient « :2026-12-23 » (affectations) ou « jour:2026-12-23 » (journée ajoutée)
+      const lis = cle => {
+        const j = {};
+        for (const k of Object.keys(localStorage)) {
+          if (k.startsWith(cle + ":")) j[k.slice(cle.length)] = localStorage.getItem(k);
+          else if (k.startsWith(cle + "-jour:")) j[k.slice(cle.length + 1)] = localStorage.getItem(k);
         }
-        const voix = localStorage.getItem("astrolabe-voix-active");
-        if (voix) localStorage.setItem(MOI + "-voix-active", voix);
-        if (n || !autonome) { if (n) localStorage.setItem(MOI + "-pret", "oui"); return; }
+        return j;
+      };
+      const ecris = j => { for (const [k, v] of Object.entries(j)) localStorage.setItem(MOI + (k[0] === ":" ? "" : "-") + k, v); };
+      const jours = j => new Set(Object.keys(j).map(k => k.replace(/^(jour)?:/, ""))).size;
+      const compte = n => n > 1 ? n + " journées" : "1 journée";
+
+      let accueillir = false;
+      try {
+        if (!localStorage.getItem(MOI + "-pret")) {
+          const avant = SOURCES.map(lis).find(jours);
+          if (avant) { ecris(avant); retiens(); }
+          const voix = localStorage.getItem("astrolabe-voix-active");
+          if (voix) localStorage.setItem(MOI + "-voix-active", voix);
+          accueillir = !avant && autonome && !jours(lis(MOI));
+        }
       } catch (e) { return; }
-      // Nouvelle icône, encore vide : proposer de coller les journées copiées depuis l'ancienne icône
+
+      const bouton = (texte, fond, action) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = texte;
+        b.style.cssText = "flex:1;min-height:46px;padding:0 10px;border-radius:12px;border:1px solid #ffffff2e;color:#fff;font:600 14px system-ui,sans-serif;background:" + fond;
+        b.addEventListener("click", action);
+        return b;
+      };
+      const phrase = t => { const p = document.createElement("p"); p.style.cssText = "margin:0 0 10px"; p.textContent = t; return p; };
+      const rangee = (...b) => { const d = document.createElement("div"); d.style.cssText = "display:flex;gap:8px"; d.append(...b); return d; };
+      const message = () => { const p = phrase(""); p.setAttribute("role", "status"); p.style.color = "#fcd34d"; p.hidden = true; return p; };
+      const dis = (p, t) => { p.hidden = false; p.textContent = t; };
+
+      async function colle(mot) {
+        let texte, j;
+        try { texte = await navigator.clipboard.readText(); } catch (e) { return dis(mot, "L’iPhone n’a pas laissé lire la copie. Touche de nouveau « Coller », puis « Coller » dans la petite bulle."); }
+        try {
+          const d = JSON.parse(texte); j = d.journees;
+          if (d.astrolabe !== 1 || !jours(j)) throw 0;
+          for (const [k, v] of Object.entries(j)) { if (!MOTIF.test(k) || typeof v !== "string" || /[<>]/.test(v)) throw 0; JSON.parse(v); }
+        } catch (e) { return dis(mot, "Aucune journée à coller. Touche d’abord « Copier mes journées » dans l’autre version."); }
+        try { ecris(j); } catch (e) { return dis(mot, "La mémoire de cette icône est pleine : rien d’autre n’a été ajouté."); }
+        retiens(); location.reload();
+      }
+
       addEventListener("DOMContentLoaded", () => {
-        const b = document.createElement("div");
-        b.setAttribute("role", "dialog");
-        b.setAttribute("aria-label", "Première ouverture");
-        b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:auto;z-index:9999;padding:16px;border-radius:18px;background:#0b1224;border:1px solid #ffffff2e;box-shadow:0 12px 50px #000c;color:#e8edf7;font:15px/1.45 system-ui,sans-serif";
-        b.innerHTML = '<p style="margin:0 0 12px"><b>Cette icône a sa propre mémoire.</b> Si tu avais des journées dans ton ancienne icône, touche «&nbsp;Copier mes journées&nbsp;» là-bas, puis «&nbsp;Coller&nbsp;» ici.</p><p class="m" role="status" style="margin:0 0 12px;color:#fcd34d" hidden></p><div style="display:flex;gap:10px"></div>';
-        const mot = t => { const m = b.querySelector(".m"); m.hidden = false; m.textContent = t; };
-        const bouton = (t, fond, f) => { const x = document.createElement("button"); x.type = "button"; x.textContent = t; x.style.cssText = "flex:1;min-height:46px;border-radius:12px;border:1px solid #ffffff2e;color:#fff;font:600 15px system-ui;background:" + fond; x.addEventListener("click", f); b.lastElementChild.append(x); };
-        const fini = () => { try { localStorage.setItem(MOI + "-pret", "oui"); } catch (e) { /* rien à retenir */ } };
-        bouton("Coller", "#1d4f73", async () => {
-          try {
-            const d = JSON.parse(await navigator.clipboard.readText()), e = Object.entries(d.journees || {});
-            if (d.astrolabe !== 1 || !e.length) throw 0;
-            for (const [k, v] of e) {
-              if (!/^(jour)?:[\w-]{1,40}$/.test(k) || typeof v !== "string" || /[<>]/.test(v)) throw 0;
-              JSON.parse(v);
-            }
-            for (const [k, v] of e) localStorage.setItem(MOI + (k[0] === ":" ? "" : "-") + k, v);
-            fini(); location.reload();
-          } catch (e) { mot("Aucune journée à coller. Copie-les d'abord dans l'ancienne icône."); }
-        });
-        bouton("Commencer", "#ffffff12", () => { fini(); b.remove(); });
+        // Toujours présent, en bas de l'Atelier
+        const atelier = document.getElementById("manager-drawer-scroll");
+        if (atelier) {
+          const bloc = document.createElement("div"), mot = message(), lien = document.createElement("a");
+          bloc.id = "mes-journees";
+          bloc.style.cssText = "padding:12px;border-radius:14px;border:1px solid #ffffff24;color:#dbe2ee;font:13px/1.45 system-ui,sans-serif";
+          lien.href = "../"; lien.textContent = "Voir toutes mes versions"; lien.style.cssText = "display:block;margin-top:12px;color:#ffe2a0;text-decoration:underline";
+          bloc.append(phrase("Pour passer tes journées à une autre version : copie-les ici, puis colle-les là-bas. Coller remplace seulement les mêmes dates."), mot, rangee(
+            bouton("Copier mes journées", "#ffffff12", async () => {
+              const j = lis(MOI), n = jours(j);
+              if (!n) return dis(mot, "Aucune journée saisie dans cette version.");
+              try { await navigator.clipboard.writeText(JSON.stringify({ astrolabe: 1, journees: j })); dis(mot, compte(n) + (n > 1 ? " copiées." : " copiée.")); } catch (e) { dis(mot, "La copie a été refusée. Essaie encore."); }
+            }), bouton("Coller", "#ffffff12", () => colle(mot))), lien);
+          atelier.append(bloc);
+        }
+        if (!accueillir) return;
+        const b = document.createElement("div"), mot = message();
+        b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Première ouverture");
+        b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:auto;z-index:9999;padding:16px;border-radius:18px;background:#0c0c0f;border:1px solid #ffffff2e;box-shadow:0 12px 50px #000c;color:#e8edf7;font:15px/1.45 system-ui,sans-serif";
+        b.append(phrase("Cette icône a sa propre mémoire. Si tu avais des journées dans une autre icône, touche « Copier mes journées » là-bas, puis « Coller » ici."), mot,
+          rangee(bouton("Coller", "#1d4f73", () => colle(mot)), bouton("Commencer", "#ffffff12", () => { retiens(); b.remove(); })));
         document.body.append(b);
       });
     })();
