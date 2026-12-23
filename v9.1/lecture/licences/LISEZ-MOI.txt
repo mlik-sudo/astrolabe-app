@@ -1,4 +1,0 @@
-trouver.onnx, lire.onnx : modèles PP-OCRv6 small de PaddleOCR (PaddlePaddle), tirés du paquet rapidocr 3.10.1, licence Apache 2.0.
-  Modifiés : alphabet réduit au latin (139 signes sur 18 710), poids rangés en 16 bits. Voir outils/alleger.py.
-pdf.min.mjs, pdf.worker.min.mjs : pdf.js 6.5.438 (Mozilla), licence Apache 2.0.
-ort.wasm.bundle.min.mjs, ort-wasm-simd-threaded.wasm : ONNX Runtime Web 1.31.1 (Microsoft), licence MIT.
