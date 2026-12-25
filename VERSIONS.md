@@ -2,6 +2,15 @@
 
 Le numéro s'affiche en haut de l'app, à côté de la date. Chaque version est gardée dans GitHub (menu « main », branches v7, v8.0, v8.1…).
 
+## V10 · 24 décembre 2026
+**Les images des méditations, le reste est identique à la V9.1**
+- Une composition pour chacune des 35 étapes, dessinée en direct sur l’appareil à partir des cartes et des reliefs des missions spatiales.
+- Mode « Plein écran » : l’image, la phrase dite et un trait de lumière qui suit le souffle. Les commandes s’effacent toutes seules et reviennent d’un toucher.
+- « Contempler » : l’image seule, sans un mot.
+- Paysages calculés sur les vrais reliefs : cratère Gale et survol de Valles Marineris (Mars), vallée Taurus-Littrow et lever de Terre (Lune).
+- La Lune se lève sur la mer, l’ouragan et le Pacifique viennent d’un satellite météo, et les lumières du Saint-Laurent d’un satellite de nuit.
+- Les images d’un astre restent sur l’appareil dès sa première séance, pour méditer sans réseau. Un appareil qui ne peut pas les dessiner, ou une image qui n’arrive pas : l’app montre celles de la V9.1.
+
 ## V9.1 · 23 décembre 2026
 **Méditations seulement, le reste est identique à la V9**
 - Nouvelles voix pour les sept astres, avec une nappe douce dans l’enregistrement.
