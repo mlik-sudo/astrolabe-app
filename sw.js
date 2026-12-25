@@ -1,5 +1,5 @@
 // Page de choix des versions. Ne s'occupe jamais des dossiers des versions : chacune a son propre gardien.
-const COPY = "accueil-0942b04673", FILES = ["./", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png", "v10/icone-192.png", "v9.1/icone-192.png", "v9/icone-192.png", "v8.2/icone-192.png", "v7/icone-192.png"];
+const COPY = "accueil-770fd97eb1", FILES = ["./", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png", "v11/icone-192.png", "v10/icone-192.png", "v9.1/icone-192.png", "v9/icone-192.png", "v8.2/icone-192.png", "v7/icone-192.png"];
 const ICI = new URL("./", location.href).pathname;
 self.addEventListener("install", e => e.waitUntil(caches.open(COPY).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 // Retire les anciennes copies de l'adresse commune, jamais celles d'une version ni les journées saisies
