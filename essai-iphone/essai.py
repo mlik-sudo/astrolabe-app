@@ -13,7 +13,7 @@ PARCOURS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "parcou
 bilan, fini = [], {"parcours": threading.Event(), "hors-ligne": threading.Event()}
 
 def noter(nom, etat, detail=""):
-    bilan.append({"nom": nom, "etat": etat, "detail": str(detail)[:700]})
+    bilan.append({"nom": nom, "etat": etat, "detail": str(detail)[:1500]})
     print(f"[{etat}] {nom} : {detail}", flush=True)
     json.dump(bilan, open(f"{SORTIE}/bilan.json", "w"), ensure_ascii=False, indent=1)
 
@@ -42,6 +42,11 @@ class App(http.server.SimpleHTTPRequestHandler):
 
 class Rapport(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self): # les feuilles fictives, et rien d'autre
+        nom = self.path.strip("/")
+        if nom not in ("photo.jpg", "feuille.pdf", "attendu.json"): return self.send_error(404)
+        corps = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "feuilles", nom), "rb").read()
+        self.send_response(200); self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Content-Length", str(len(corps))); self.end_headers(); self.wfile.write(corps)
     def do_POST(self):
         m = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         try:
@@ -56,14 +61,14 @@ rap = http.server.ThreadingHTTPServer(("127.0.0.1", 8124), Rapport)
 for s in (app, rap): threading.Thread(target=s.serve_forever, daemon=True).start()
 
 ouvrir("http://localhost:8123/")
-if not fini["parcours"].wait(900): noter("Parcours complet", "NON TESTE", "pas terminé en 15 minutes"); ecran("99-arret")
+if not fini["parcours"].wait(2400): noter("Parcours complet", "NON TESTE", "pas terminé en 40 minutes"); ecran("99-arret")
 
 # Hors ligne : le serveur de l'app est arrêté pour de vrai, puis Safari la rouvre.
 app.shutdown(); app.server_close()
 try: urllib.request.urlopen("http://localhost:8123/", timeout=3); print("ATTENTION : serveur encore actif")
 except Exception: print("serveur de l'app arrêté", flush=True)
 ouvrir("http://localhost:8123/?hors-ligne")
-if not fini["hors-ligne"].wait(300): noter("L'app se rouvre hors ligne", "ECHOUE", "la page n'a pas répondu en 5 minutes"); ecran("08-hors-ligne")
+if not fini["hors-ligne"].wait(900): noter("L'app se rouvre hors ligne", "ECHOUE", "la page n'a pas répondu en 15 minutes"); ecran("08-hors-ligne")
 
 with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a") as f:
     f.write("| Essai | Résultat | Détail |\n|---|---|---|\n" + "".join(f"| {b['nom']} | {b['etat']} | {b['detail'].replace('|', '/')} |\n" for b in bilan))

@@ -1,0 +1,238 @@
+{
+ "date": "2026-12-29",
+ "spectacles": [
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "09:30",
+   "titre": "De la Terre aux étoiles",
+   "langue": "FR",
+   "nom": "RIGEL"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "10:30",
+   "titre": "From Earth to the Stars",
+   "langue": "EN",
+   "nom": "CAPELLA"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "11:30",
+   "titre": "De la Terre aux étoiles",
+   "langue": "FR",
+   "nom": "PROCYON"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "12:30",
+   "titre": "De la Terre aux étoiles",
+   "langue": "FR",
+   "nom": "ÉLECTRE"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "13:30",
+   "titre": "From Earth to the Stars",
+   "langue": "EN",
+   "nom": "BELLATRIX"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "14:30",
+   "titre": "De la Terre aux étoiles",
+   "langue": "FR",
+   "nom": "HADAR"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "15:30",
+   "titre": "De la Terre aux étoiles",
+   "langue": "FR",
+   "nom": "RIGEL"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "16:30",
+   "titre": "From Earth to the Stars",
+   "langue": "EN",
+   "nom": "CAPELLA"
+  },
+  {
+   "salle": "VOIE_LACTEE",
+   "heure": "17:30",
+   "titre": "De la Terre aux étoiles",
+   "langue": "FR",
+   "nom": "PROCYON"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "09:30",
+   "titre": "Hazelnuts",
+   "langue": "EN",
+   "nom": "ÉLECTRE"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "10:15",
+   "titre": "Noisettes",
+   "langue": "FR",
+   "nom": "BELLATRIX"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "11:00",
+   "titre": "La Grande aventure du Système solaire",
+   "langue": "FR",
+   "nom": "HADAR"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "11:45",
+   "titre": "Polaris",
+   "langue": "FR",
+   "nom": "RIGEL"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "12:30",
+   "titre": "The Great Solar System Adventure",
+   "langue": "EN",
+   "nom": "CAPELLA"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "13:15",
+   "titre": "Rencontres dans la Voie lactée",
+   "langue": "FR",
+   "nom": "PROCYON"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "14:00",
+   "titre": "La Grande aventure du Système solaire",
+   "langue": "FR",
+   "nom": "ÉLECTRE"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "14:45",
+   "titre": "Polaris",
+   "langue": "EN",
+   "nom": "BELLATRIX"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "15:30",
+   "titre": "Polaris",
+   "langue": "FR",
+   "nom": "HADAR"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "16:15",
+   "titre": "La Grande aventure du Système solaire",
+   "langue": "FR",
+   "nom": "RIGEL"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "17:00",
+   "titre": "Rencontres dans la Voie lactée",
+   "langue": "FR",
+   "nom": "CAPELLA"
+  },
+  {
+   "salle": "CHAOS",
+   "heure": "17:45",
+   "titre": "Encounters in the Milky Way",
+   "langue": "EN",
+   "nom": "PROCYON"
+  }
+ ],
+ "diners": [
+  {
+   "poste": "MULTISERVICES",
+   "nom": "DENEB",
+   "debut": "11:30",
+   "fin": "12:15"
+  },
+  {
+   "poste": "THEATRES",
+   "nom": "RIGEL",
+   "debut": "12:00",
+   "fin": "12:45"
+  },
+  {
+   "poste": "THEATRES",
+   "nom": "CAPELLA",
+   "debut": "12:45",
+   "fin": "13:30"
+  },
+  {
+   "poste": "THEATRES",
+   "nom": "PROCYON",
+   "debut": "13:00",
+   "fin": "13:45"
+  },
+  {
+   "poste": "THEATRES",
+   "nom": "ÉLECTRE",
+   "debut": "14:00",
+   "fin": "14:30"
+  },
+  {
+   "poste": "THEATRES",
+   "nom": "BELLATRIX",
+   "debut": "17:00",
+   "fin": "17:45"
+  },
+  {
+   "poste": "THEATRES",
+   "nom": "HADAR",
+   "debut": "11:30",
+   "fin": "12:15"
+  },
+  {
+   "poste": "VOLANTS",
+   "nom": "MIZAR",
+   "debut": "12:00",
+   "fin": "12:45"
+  },
+  {
+   "poste": "VOLANTS",
+   "nom": "ALGOL",
+   "debut": "12:45",
+   "fin": "13:30"
+  },
+  {
+   "poste": "INFO",
+   "nom": "SCHEDAR",
+   "debut": "13:00",
+   "fin": "13:45"
+  },
+  {
+   "poste": "INFO",
+   "nom": "THUBAN",
+   "debut": "14:00",
+   "fin": "14:30"
+  },
+  {
+   "poste": "EXPO",
+   "nom": "ALCYONE",
+   "debut": "17:00",
+   "fin": "17:45"
+  },
+  {
+   "poste": "EXPO",
+   "nom": "MÉROPE",
+   "debut": "11:30",
+   "fin": "12:15"
+  },
+  {
+   "poste": "BOUTIQUE",
+   "nom": "ELNATH",
+   "debut": "12:00",
+   "fin": "12:45"
+  }
+ ]
+}
