@@ -1,0 +1,33 @@
+# Essai dans Safari, sur un iPhone simulé. Part seulement quand cette branche change.
+name: Essai iPhone
+on:
+  push:
+    branches: [essai-iphone]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Démarrer l'iPhone simulé
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          l=[(k,x) for k in sorted(d) if 'iOS' in k for x in d[k] if x['name']=='iPhone 17 Pro']
+          print(l[-1][1]['udid']); print(l[-1][0], l[-1][1]['name'], file=sys.stderr)")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          sudo safaridriver --enable
+      - name: Essai
+        run: python3 essai-iphone/essai.py "$UDID" "$PWD/v12"
+      - name: Garder les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-iphone
+          path: captures
+          retention-days: 14
