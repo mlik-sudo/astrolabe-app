@@ -8,7 +8,7 @@ permissions:
 jobs:
   safari:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Démarrer l'iPhone simulé
@@ -20,8 +20,10 @@ jobs:
           print(l[-1][1]['udid']); print(l[-1][0], l[-1][1]['name'], file=sys.stderr)")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          sudo safaridriver --enable
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          sleep 60
+          xcrun simctl launch "$UDID" com.apple.mobilesafari || true
+          sleep 45
       - name: Essai
         run: python3 essai-iphone/essai.py "$UDID" "$PWD/v12"
       - name: Garder les captures
