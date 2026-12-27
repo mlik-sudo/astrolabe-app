@@ -39,8 +39,15 @@ def wd(methode, chemin, corps=None, delai=120):
         raise RuntimeError(e.read().decode()[:500])
 
 # --- 1. Sans pilote : ouvrir l'app comme un visiteur, et photographier l'écran
-subprocess.run(["xcrun", "simctl", "openurl", UDID, EN_LIGNE], check=True, timeout=120)
-time.sleep(25); ecran("01-ouverture-safari")
+# Le premier lancement est lent sur ces machines : on réessaie jusqu'à ce que Safari réponde.
+ouvert = False
+for tour in range(8):
+    try: ouvert = subprocess.run(["xcrun", "simctl", "openurl", UDID, EN_LIGNE], timeout=150).returncode == 0
+    except subprocess.TimeoutExpired: pass
+    if ouvert: break
+    time.sleep(20)
+time.sleep(45); ecran("01-ouverture-safari")
+noter("Safari ouvre l'app", "REUSSI" if ouvert else "NON TESTE", f"essai {tour + 1}, voir la capture 01")
 
 # --- 2. Avec le pilote Safari d'Apple
 subprocess.Popen(["safaridriver", "-p", str(PORT)]); time.sleep(4)
